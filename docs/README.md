@@ -19,7 +19,7 @@ tests de host viven dentro de `src/info.rs`; no hay carpeta `tests/`.
 | Saber qué está implementado y qué falta | `estado.md` | `tecnica.md` §8 |
 | Saber qué valida `validate()` y qué no | `tecnica.md` §4 | [`../src/info.rs`](../src/info.rs) |
 | Cambiar `BootInfo` o un tipo asociado | `estructura.md` §"Dónde añadir código" | Productor y consumidores |
-| Ver el flujo real de arranque | `tecnica.md` §5 | `kernel/src/bin/uefi.rs` |
+| Ver el flujo real de arranque | `tecnica.md` §5 | `repos/kernel/src/bin/uefi.rs` |
 | Saber qué falta o qué es deuda | `estado.md` | `tecnica.md` §8 |
 
 Regla de lectura: el contrato es pequeño y estable. Si una duda es de un campo,
@@ -51,14 +51,14 @@ está concentrada en [`../src/info.rs`](../src/info.rs).
 | ¿Qué comprueba exactamente `validate()`? | `tecnica.md` §4 | [`../src/info.rs`](../src/info.rs) (`BootInfo::validate`) | `validates_good_boot_info`, `rejects_bad_magic` |
 | ¿Cómo calculo la RAM usable? | `tecnica.md` §4 | [`../src/info.rs`](../src/info.rs) (`usable_ram`) | Sin test directo; cubierto por `range_math` y el consumidor |
 | ¿Qué pasa si la versión no coincide? | `tecnica.md` §6 | [`../src/info.rs`](../src/info.rs) (`BOOT_VERSION`) | Sin test dedicado; devuelve `UnsupportedVersion` |
-| ¿Dónde se rellena el bloque en el arranque real? | `tecnica.md` §5 | `kernel/src/bin/uefi.rs` | `boot-smoke.sh`, `matrix-smoke.sh` |
+| ¿Dónde se rellena el bloque en el arranque real? | `tecnica.md` §5 | `repos/kernel/src/bin/uefi.rs` | `boot-smoke.sh`, `matrix-smoke.sh` |
 | ¿Por qué el framebuffer y el initrd son `Option`? | `tecnica.md` §5 | [`../src/info.rs`](../src/info.rs) | Tests de host del consumidor |
 | ¿Qué formatos de píxel se declaran? | `tecnica.md` §3 | [`../src/info.rs`](../src/info.rs) (`PixelFormat`) | Sin test dedicado; el consumidor valida el dibujo |
-| ¿Cuántas regiones de memoria puede entregar el loader? | `tecnica.md` §5 | `kernel/src/bin/uefi.rs` (`MAX_REGIONS = 256`) | `boot-smoke.sh` |
+| ¿Cuántas regiones de memoria puede entregar el loader? | `tecnica.md` §5 | `repos/kernel/src/bin/uefi.rs` (`MAX_REGIONS = 256`) | `boot-smoke.sh` |
 | ¿Qué hago si no hay cmdline o initrd? | `tecnica.md` §5 | [`../src/info.rs`](../src/info.rs), productor UEFI | Sin test dedicado para el caso ausente; el productor los deja opcionales |
 | ¿Cómo añado un campo o un parser de dominio? | `estructura.md` §"Dónde añadir código" | `../src/info.rs` o `../src/<dominio>.rs` | `#[cfg(test)] mod tests` |
 | ¿Qué `unsafe` existe y con qué contrato? | `tecnica.md` §2 y §4 | [`../src/info.rs`](../src/info.rs) (`ByteSlice`, `MemoryMap`, `usable_ram`) | `range_math` |
-| ¿Dónde van los tests de contrato y los smokes? | `estructura.md` §"Dónde van los tests" | `../src/info.rs`; `kernel-tests` | `cargo test`, QEMU/OVMF |
+| ¿Dónde van los tests de contrato y los smokes? | `estructura.md` §"Dónde van los tests" | `../src/info.rs`; `repos/tests` | `cargo test`, QEMU/OVMF |
 | ¿Qué consumidores tiene este contrato? | `tecnica.md` §2 | [`../src/lib.rs`](../src/lib.rs), `kernel-core` | `cargo check` del workspace |
 
 ## Mapa de módulos y entry points
@@ -135,7 +135,7 @@ generada antes con `cargo xtask image`. Este repo no lanza QEMU por sí mismo.
 
 No hay tests de contrato que comparen lo que ve el loader con lo que ve el
 kernel, ni fuzzing de longitudes, punteros o versiones. Esa cobertura pertenece
-a `kernel-tests` o a una infraestructura compartida futura.
+a `repos/tests` o a una infraestructura compartida futura.
 
 ## Límites, deuda y próximos pasos
 
@@ -150,30 +150,34 @@ a `kernel-tests` o a una infraestructura compartida futura.
   accesor `unsafe` con el contrato documentado.
 - Faltan tests de contrato QEMU/OVMF que comparen loader y kernel, fuzzing del
   bloque y tests de `size_of`/`offset_of` adicionales si el layout crece.
-- El estado del workspace es F6 con red (TCP fiable, DHCP con renovación y
-  rebinding, ICMP `SOCK_DGRAM`/`SOCK_RAW` y `ping_group_range`, netlink
-  `ROUTE`), arranque de systemd 262 hasta Multi-User e instalación integrados.
-  La identidad Kavrion, el arranque reducido a ~28 s y `xinstall` quedaron
-  cerrados el 2026-12-17, con el flujo instalado confirmado en la ISO online
-  final del 2026-12-20; la ISO live aún usa el kernel de compatibilidad Arch
-  enmascarado con `quiet`, y ISO9660/SquashFS/loop para la live Kavrion son el
-  siguiente hito. El contrato de arranque sigue en versión 2; cualquier campo
-  nuevo debe coordinarse con el stub UEFI y con `kernel-core`.
+- Estado del workspace (corte 2026-12-29): todos los repos están commiteados y
+  mergeados a `main`/`dev`, con árbol limpio. La validación vigente es 3006
+  tests passed / 0 failed / 1 ignored, fmt y clippy host/bare/UEFI limpios,
+  `cargo xtask uefi --release --offline` OK y tests de packaging OK; en la
+  última oleada no se re-ejecutaron QEMU/E2E/ISO/mkxiso/xpm. Histórico validado
+  (2026-12-25/26): F0-F6 en QEMU/OVMF/KVM release, identidad Kavrion y
+  `xinstall` cerrados el 2026-12-17, ISO live Kavrion real con ISO9660 +
+  SquashFS + loop + overlay y UEFI systemd-boot (referencia final69/final70 del
+  2026-12-20, systemd 263), E2E libvirt `--phase all` (live/auto/installed) y
+  smokes PS/2/TUI y SMP 12/16 en verde. El E2E de escritorio Hyprland es
+  histórico de final65 y no se ha re-ejecutado con final69/systemd 263. El
+  contrato de arranque sigue en versión 2; cualquier campo nuevo debe
+  coordinarse con el stub UEFI y con `kernel-core`.
 
 ## Documentos relacionados y reglas de dependencia
 
 Dentro del workspace, por nombre:
 
-- `kernel/README.md`: composición del arranque y uso real de `BootInfo`.
-- `kernel-core/docs/README.md`: consumidor que reexporta varios tipos del
+- `repos/kernel/README.md`: composición del arranque y uso real de `BootInfo`.
+- `repos/core/docs/README.md`: consumidor que reexporta varios tipos del
   contrato.
-- `kernel-tests/qemu/README.md`: smokes de arranque, matriz y captura.
+- `repos/tests/qemu/README.md`: smokes de arranque, matriz y captura.
 - [`docs/estado-y-roadmap.md`](../../../docs/estado-y-roadmap.md),
   [`docs/estructura.md`](../../../docs/estructura.md) y
   [`docs/build-y-pruebas.md`](../../../docs/build-y-pruebas.md): estado del
   workspace, organización y validación.
-- [`kernel/docs/tecnica/01-arranque-y-abi.md`](../../kernel/docs/tecnica/01-arranque-y-abi.md)
-  y [`kernel/docs/tecnica/08-proximos-pasos.md`](../../kernel/docs/tecnica/08-proximos-pasos.md):
+- [`repos/kernel/docs/tecnica/01-arranque-y-abi.md`](../../kernel/docs/tecnica/01-arranque-y-abi.md)
+  y [`repos/kernel/docs/tecnica/08-proximos-pasos.md`](../../kernel/docs/tecnica/08-proximos-pasos.md):
   arranque real y cambios de fases posteriores que no deben alterar este
   contrato.
 
@@ -185,7 +189,7 @@ kernel-core -> kernel-boot (reexporta tipos)
 kernel (stub UEFI) -> kernel-boot (productor)
 ```
 
-Este crate no depende de `kernel-abi`, de `kernel-core`, de `uefi` ni de
+Este crate no depende de `kavrion-abi`, de `kernel-core`, de `uefi` ni de
 ningún crate externo. El productor vive fuera del repo y no se importa aquí:
 solo se comparte el contrato.
 

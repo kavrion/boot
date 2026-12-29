@@ -58,10 +58,10 @@ kernel-boot
 
 Relaciones externas:
 
-- **Productor**: `kernel/src/bin/uefi.rs` rellena `BootInfo` antes del handoff.
+- **Productor**: `repos/kernel/src/bin/uefi.rs` rellena `BootInfo` antes del handoff.
 - **Consumidor**: `kernel-core` reexporta parte de los tipos; `kernel` valida el
   bloque al entrar.
-- No hay dependencias de `kernel-core`, `kernel-abi` ni crates externos.
+- No hay dependencias de `kernel-core`, `kavrion-abi` ni crates externos.
 
 ## Dónde añadir código nuevo
 
@@ -71,7 +71,7 @@ Relaciones externas:
 2. Actualiza `validate()` solo si el campo tiene una comprobación estructural
    que se pueda hacer sin dereferenciar punteros.
 3. Sube `BOOT_VERSION` si el cambio es incompatible (layout o semántica).
-4. Actualiza el productor (`kernel/src/bin/uefi.rs`) y los reexports de
+4. Actualiza el productor (`repos/kernel/src/bin/uefi.rs`) y los reexports de
    `kernel-core`/`kernel` en el mismo cambio coordinado.
 5. Añade tests de `size_of`/`offset_of` y un caso de validación.
 6. Actualiza `docs/tecnica.md` y este árbol.
@@ -101,7 +101,7 @@ Relaciones externas:
 - **Unitarios**: junto al código, en `#[cfg(test)] mod tests` dentro de
   `src/info.rs` o del módulo nuevo.
 - **Layout ABI**: en el módulo que define el struct, con `size_of`/`offset_of`.
-- **Contrato y arranque**: en `kernel-tests` (fuera de este repo), con QEMU/OVMF.
+- **Contrato y arranque**: en `repos/tests` (fuera de este repo), con QEMU/OVMF.
 - **Fuzzing**: en la infraestructura de tests del workspace cuando exista; no
   añadir una carpeta `tests/` local solo para eso.
 
@@ -110,7 +110,7 @@ Relaciones externas:
 - Código UEFI, FFI, `uefi`, `bootloader` ni ningún crate externo.
 - MMIO, mapeo de framebuffer, page tables, allocador o acceso a hardware.
 - Lógica del loader (leer ficheros, abrir GOP, `ExitBootServices`): eso es del
-  stub en `kernel/src/bin/uefi.rs`.
+  stub en `repos/kernel/src/bin/uefi.rs`.
 - Política del kernel, scheduler, drivers o consola.
 - `unsafe` nuevo fuera de los accesores de slices prestados y `usable_ram`.
 - `unwrap()`/`expect()`/`todo!()`/`unimplemented!()` en código no-test.
