@@ -126,8 +126,8 @@ interpretar los campos prestados antes de hacerlo.
 |---|---|---|
 | Host (3) | `BootInfo` válido, magic inválido y aritmética de `PhysRange`. | `cargo test -p kernel-boot --offline` |
 | Compilación bare-metal | Que el contrato compila sin `std` para el target del kernel. | `cargo check -p kernel-boot --target x86_64-unknown-none --offline` |
-| Arranque real | Productor UEFI, `validate()` en `kernel_main`, mapa, framebuffer e initrd. | `./repos/kernel-tests/qemu/boot-smoke.sh esp` |
-| Matriz | Arranque con TCG/KVM, virtio y ext4; el contrato debe seguir siendo válido. | `TIMEOUT=90 ./repos/kernel-tests/qemu/matrix-smoke.sh` |
+| Arranque real | Productor UEFI, `validate()` en `kernel_main`, mapa, framebuffer e initrd. | `./repos/tests/qemu/boot-smoke.sh esp` |
+| Matriz | Arranque con TCG/KVM, virtio y ext4; el contrato debe seguir siendo válido. | `TIMEOUT=90 ./repos/tests/qemu/matrix-smoke.sh` |
 | Framebuffer | Geometría y formato observables por píxeles. | `cargo xtask screenshot` |
 
 Los smokes se ejecutan desde la raíz del workspace y necesitan la imagen
