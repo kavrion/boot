@@ -10,9 +10,9 @@ en qué formato y cómo se valida. Es la primera frontera de confianza.
 ## 2. Capa y dependencias
 
 - Capa: boot/firmware.
-- Depende de: nada (ni `kernel-abi` ni crates externos).
+- Depende de: nada (ni `kavrion-abi` ni crates externos).
 - Consumido por: `kernel-core` (reexporta varios tipos), el stub UEFI
-  (`kernel/src/bin/uefi.rs`) como productor y `kernel` en el arranque.
+  (`repos/kernel/src/bin/uefi.rs`) como productor y `kernel` en el arranque.
 - `no_std`; el `unsafe` está confinado a `ByteSlice::as_slice`,
   `MemoryMap::as_slice` y `BootInfo::usable_ram`.
 
@@ -85,7 +85,7 @@ rellena desde `LoadOptions` (UTF-16LE o ASCII, máximo 512 bytes) y
 layout o de semántica incompatible sube `BOOT_VERSION`, y el mismo cambio debe
 actualizar:
 
-- el productor (`kernel/src/bin/uefi.rs`);
+- el productor (`repos/kernel/src/bin/uefi.rs`);
 - los reexports/consumidores de `kernel-core` y `kernel`;
 - este documento y las pruebas de layout.
 
@@ -93,7 +93,7 @@ actualizar:
 
 - Tests de host en `src/info.rs`: validación correcta, magic inválido y
   aritmética de `PhysRange` (3 tests).
-- El smoke de arranque QEMU/OVMF vive en `kernel-tests`; no es un test de este
+- El smoke de arranque QEMU/OVMF vive en `repos/tests`; no es un test de este
   crate.
 - Pendiente: tests de contrato que comparen lo que ve el loader y lo que ve el
   kernel, fuzzing de longitudes/punteros/versiones y tests de `size_of`/

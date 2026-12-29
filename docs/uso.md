@@ -22,5 +22,5 @@ necesitan la imagen generada antes con `cargo xtask image`.
 ## Workspace
 
 Este repositorio forma parte del workspace de kernel. Los crates cruzan a otros
-repos con dependencias `path` hermanas (`../kernel-*`); para construir hay que
-tener el workspace completo.
+repos con dependencias `path` hermanas (`../abi`, `../boot`, ...); para construir
+hay que tener el workspace completo.
