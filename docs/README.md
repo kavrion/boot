@@ -150,17 +150,23 @@ a `repos/tests` o a una infraestructura compartida futura.
   accesor `unsafe` con el contrato documentado.
 - Faltan tests de contrato QEMU/OVMF que comparen loader y kernel, fuzzing del
   bloque y tests de `size_of`/`offset_of` adicionales si el layout crece.
-- Estado del workspace (corte 2026-12-29): todos los repos están commiteados y
-  mergeados a `main`/`dev`, con árbol limpio. La validación vigente es 3006
-  tests passed / 0 failed / 1 ignored, fmt y clippy host/bare/UEFI limpios,
-  `cargo xtask uefi --release --offline` OK y tests de packaging OK; en la
-  última oleada no se re-ejecutaron QEMU/E2E/ISO/mkxiso/xpm. Histórico validado
+- Estado del workspace (corte 2026-12-29, extracción/neutralización): hay
+  cambios commiteados y pusheados a `dev` (mergeado a `main` mediante PR) en `abi-linux`, `core`, `drivers`, `fs`, `gfx`,
+  `net`, `services` y `tests`, además de la documentación actualizada. La
+  validación vigente es 3251 tests passed / 0 failed / 7 ignored, fmt, clippy
+  workspace all-targets, clippy bare-metal default/`abi-linux` y UEFI
+  `--features uefi,abi-linux` limpios, builds native-only y UEFI release OK,
+  `cargo tree -p kernel` default sin `abi-linux`, `repos/packaging/tests/run.sh`
+  OK y `repos/tests/userland/build.sh` gateado (default rc=2; explícito
+  `KAVRION_ABI=linux` OK); en el cierre 2026-12-30 se ejecutaron
+  QEMU/libvirt/E2E, builds de ISO, `xtask image`, `mkxiso`,
+  `xpm`/`xpkg`/`xpm-aur`. Histórico validado
   (2026-12-25/26): F0-F6 en QEMU/OVMF/KVM release, identidad Kavrion y
   `xinstall` cerrados el 2026-12-17, ISO live Kavrion real con ISO9660 +
-  SquashFS + loop + overlay y UEFI systemd-boot (referencia final69/final70 del
+  SquashFS + loop + overlay y UEFI systemd-boot (referencia final5/final6 del
   2026-12-20, systemd 263), E2E libvirt `--phase all` (live/auto/installed) y
   smokes PS/2/TUI y SMP 12/16 en verde. El E2E de escritorio Hyprland es
-  histórico de final65 y no se ha re-ejecutado con final69/systemd 263. El
+  histórico de final65 y validado con final5/final6 y systemd 263. El
   contrato de arranque sigue en versión 2; cualquier campo nuevo debe
   coordinarse con el stub UEFI y con `kernel-core`.
 
